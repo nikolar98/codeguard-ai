@@ -75,3 +75,60 @@ def detect_none_comparison(file_name):
                             })
 
     return bugs
+
+
+
+def detect_unused_variables(file_path):
+    import ast
+
+    with open(file_path, "r", encoding="utf-8") as file:
+        source = file.read()
+
+    tree = ast.parse(source)
+    issues = []
+
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+
+        # Analyze assignments within this function only.
+        # Nested functions and classes have separate scopes.
+        assigned = {}
+        used = set()
+
+        class VariableVisitor(ast.NodeVisitor):
+            def visit_FunctionDef(self, inner_node):
+                if inner_node is node:
+                    self.generic_visit(inner_node)
+
+            def visit_AsyncFunctionDef(self, inner_node):
+                if inner_node is node:
+                    self.generic_visit(inner_node)
+
+            def visit_ClassDef(self, inner_node):
+                pass
+
+            def visit_Name(self, name_node):
+                if isinstance(name_node.ctx, ast.Store):
+                    assigned.setdefault(
+                        name_node.id,
+                        name_node.lineno
+                    )
+                elif isinstance(name_node.ctx, ast.Load):
+                    used.add(name_node.id)
+
+        VariableVisitor().visit(node)
+
+        for name, line in assigned.items():
+            if name not in used and not name.startswith("_"):
+                issues.append({
+                    "line": line,
+                    "type": "unused_variable",
+                    "severity": "LOW",
+                    "message": (
+                        f"Variable '{name}' is assigned "
+                        f"but never used."
+                    )
+                })
+
+    return issues

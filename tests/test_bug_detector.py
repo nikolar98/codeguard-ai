@@ -107,3 +107,40 @@ def test_no_none_comparison(tmp_path):
     bugs = detect_none_comparison(test_file)
 
     assert bugs == []
+
+
+def test_detect_unused_variable(tmp_path):
+    source = """
+def calculate():
+    used = 10
+    unused = 20
+    return used
+"""
+    file = tmp_path / "example.py"
+    file.write_text(source, encoding="utf-8")
+
+    from app.analyzers.bug_detector import detect_unused_variables
+
+    result = detect_unused_variables(file)
+
+    assert len(result) == 1
+    assert result[0]["type"] == "unused_variable"
+    assert result[0]["severity"] == "LOW"
+    assert "unused" in result[0]["message"]
+
+
+def test_no_unused_variables(tmp_path):
+    source = """
+def calculate():
+    price = 100
+    tax = 20
+    return price + tax
+"""
+    file = tmp_path / "example.py"
+    file.write_text(source, encoding="utf-8")
+
+    from app.analyzers.bug_detector import detect_unused_variables
+
+    result = detect_unused_variables(file)
+
+    assert result == []

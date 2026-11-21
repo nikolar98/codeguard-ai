@@ -4,7 +4,8 @@ from pathlib import Path
 from app.analyzers.bug_detector import (
     detect_bare_except,
     detect_mutable_defaults,
-    detect_none_comparison
+    detect_none_comparison,
+    detect_unused_variables
 )
 
 from app.analyzers.file_analyzer import (
@@ -70,6 +71,7 @@ for file in project_path.rglob("*.py"):
         bugs = detect_bare_except(file)
         bugs += detect_mutable_defaults(file)
         bugs += detect_none_comparison(file)
+        bugs += detect_unused_variables(file)
 
         bugs.sort(key=lambda bug: bug["line"])
 
