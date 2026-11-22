@@ -144,3 +144,34 @@ def calculate():
     result = detect_unused_variables(file)
 
     assert result == []
+
+
+def test_detect_print_statements(tmp_path):
+    from app.analyzers.bug_detector import detect_print_statements
+
+    file = tmp_path / "example.py"
+    file.write_text(
+        "print('Debug message')\n",
+        encoding="utf-8"
+    )
+
+    result = detect_print_statements(file)
+
+    assert len(result) == 1
+    assert result[0]["type"] == "print_statement"
+    assert result[0]["severity"] == "LOW"
+    assert result[0]["line"] == 1
+
+
+def test_no_print_statements(tmp_path):
+    from app.analyzers.bug_detector import detect_print_statements
+
+    file = tmp_path / "example.py"
+    file.write_text(
+        "import logging\nlogging.info('Message')\n",
+        encoding="utf-8"
+    )
+
+    result = detect_print_statements(file)
+
+    assert result == []

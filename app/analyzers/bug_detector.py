@@ -132,3 +132,31 @@ def detect_unused_variables(file_path):
                 })
 
     return issues
+
+
+def detect_print_statements(file_path):
+    import ast
+
+    with open(file_path, "r", encoding="utf-8") as file:
+        source = file.read()
+
+    tree = ast.parse(source)
+    issues = []
+
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "print"
+        ):
+            issues.append({
+                "line": node.lineno,
+                "type": "print_statement",
+                "severity": "LOW",
+                "message": (
+                    "Print statement detected. "
+                    "Consider using logging instead."
+                )
+            })
+
+    return sorted(issues, key=lambda issue: issue["line"])
