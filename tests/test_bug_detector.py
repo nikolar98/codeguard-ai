@@ -175,3 +175,40 @@ def test_no_print_statements(tmp_path):
     result = detect_print_statements(file)
 
     assert result == []
+
+
+def test_detect_empty_except(tmp_path):
+    from app.analyzers.bug_detector import detect_empty_except
+
+    file = tmp_path / "example.py"
+    file.write_text(
+        "try:\n"
+        "    result = 10 / 0\n"
+        "except ZeroDivisionError:\n"
+        "    pass\n",
+        encoding="utf-8"
+    )
+
+    result = detect_empty_except(file)
+
+    assert len(result) == 1
+    assert result[0]["type"] == "empty_except"
+    assert result[0]["severity"] == "MEDIUM"
+    assert result[0]["line"] == 3
+
+
+def test_no_empty_except(tmp_path):
+    from app.analyzers.bug_detector import detect_empty_except
+
+    file = tmp_path / "example.py"
+    file.write_text(
+        "try:\n"
+        "    result = 10 / 0\n"
+        "except ZeroDivisionError:\n"
+        "    raise\n",
+        encoding="utf-8"
+    )
+
+    result = detect_empty_except(file)
+
+    assert result == []

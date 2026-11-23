@@ -160,3 +160,29 @@ def detect_print_statements(file_path):
             })
 
     return sorted(issues, key=lambda issue: issue["line"])
+
+
+
+def detect_empty_except(file_path):
+    import ast
+
+    with open(file_path, "r", encoding="utf-8") as file:
+        source = file.read()
+
+    tree = ast.parse(source)
+    issues = []
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ExceptHandler):
+            if all(isinstance(stmt, ast.Pass) for stmt in node.body):
+                issues.append({
+                    "line": node.lineno,
+                    "type": "empty_except",
+                    "severity": "MEDIUM",
+                    "message": (
+                        "Empty exception handler detected. "
+                        "Consider handling or logging the exception."
+                    )
+                })
+
+    return issues
