@@ -212,3 +212,41 @@ def test_no_empty_except(tmp_path):
     result = detect_empty_except(file)
 
     assert result == []
+
+
+def test_detect_mutable_class_attribute(tmp_path):
+    from app.analyzers.bug_detector import (
+        detect_mutable_class_attributes
+    )
+
+    file = tmp_path / "example.py"
+    file.write_text(
+        "class User:\n"
+        "    items = []\n",
+        encoding="utf-8"
+    )
+
+    result = detect_mutable_class_attributes(file)
+
+    assert len(result) == 1
+    assert result[0]["type"] == "mutable_class_attribute"
+    assert result[0]["severity"] == "MEDIUM"
+    assert result[0]["line"] == 2
+
+
+def test_no_mutable_class_attribute(tmp_path):
+    from app.analyzers.bug_detector import (
+        detect_mutable_class_attributes
+    )
+
+    file = tmp_path / "example.py"
+    file.write_text(
+        "class User:\n"
+        "    def __init__(self):\n"
+        "        self.items = []\n",
+        encoding="utf-8"
+    )
+
+    result = detect_mutable_class_attributes(file)
+
+    assert result == []

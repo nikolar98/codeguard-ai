@@ -186,3 +186,35 @@ def detect_empty_except(file_path):
                 })
 
     return issues
+
+
+
+def detect_mutable_class_attributes(file_path):
+    import ast
+
+    with open(file_path, "r", encoding="utf-8") as file:
+        source = file.read()
+
+    tree = ast.parse(source)
+    issues = []
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ClassDef):
+            for stmt in node.body:
+                if isinstance(stmt, (ast.Assign, ast.AnnAssign)):
+                    if isinstance(
+                        stmt.value,
+                        (ast.List, ast.Dict, ast.Set)
+                    ):
+                        issues.append({
+                            "line": stmt.lineno,
+                            "type": "mutable_class_attribute",
+                            "severity": "MEDIUM",
+                            "message": (
+                                f"Mutable class attribute detected "
+                                f"in class '{node.name}'. "
+                                "Consider using an instance attribute."
+                            )
+                        })
+
+    return issues
