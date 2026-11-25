@@ -250,3 +250,24 @@ def test_no_mutable_class_attribute(tmp_path):
     result = detect_mutable_class_attributes(file)
 
     assert result == []
+
+
+def test_detect_wildcard_import(tmp_path):
+    from app.analyzers.bug_detector import detect_wildcard_imports
+
+    file = tmp_path / "example.py"
+    file.write_text("from math import *")
+
+    result = detect_wildcard_imports(file)
+
+    assert len(result) == 1
+    assert result[0]["type"] == "wildcard_import"
+
+
+def test_no_wildcard_import(tmp_path):
+    from app.analyzers.bug_detector import detect_wildcard_imports
+
+    file = tmp_path / "example.py"
+    file.write_text("from math import sqrt")
+
+    assert detect_wildcard_imports(file) == []

@@ -218,3 +218,25 @@ def detect_mutable_class_attributes(file_path):
                         })
 
     return issues
+
+
+def detect_wildcard_imports(file_path):
+    import ast
+
+    with open(file_path, "r", encoding="utf-8") as file:
+        tree = ast.parse(file.read())
+
+    issues = []
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                if alias.name == "*":
+                    issues.append({
+                        "line": node.lineno,
+                        "type": "wildcard_import",
+                        "severity": "LOW",
+                        "message": "Avoid wildcard imports."
+                    })
+
+    return issues
