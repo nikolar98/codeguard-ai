@@ -2,7 +2,13 @@
 from app.analyzers.bug_detector import (
     detect_bare_except,
     detect_mutable_defaults,
-    detect_none_comparison
+    detect_none_comparison,
+    detect_unused_variables,
+    detect_print_statements,
+    detect_empty_except,
+    detect_mutable_class_attributes,
+    detect_wildcard_imports,
+    detect_unreachable_code
 )
 
 
@@ -116,10 +122,9 @@ def calculate():
     unused = 20
     return used
 """
+
     file = tmp_path / "example.py"
     file.write_text(source, encoding="utf-8")
-
-    from app.analyzers.bug_detector import detect_unused_variables
 
     result = detect_unused_variables(file)
 
@@ -136,10 +141,9 @@ def calculate():
     tax = 20
     return price + tax
 """
+
     file = tmp_path / "example.py"
     file.write_text(source, encoding="utf-8")
-
-    from app.analyzers.bug_detector import detect_unused_variables
 
     result = detect_unused_variables(file)
 
@@ -147,9 +151,8 @@ def calculate():
 
 
 def test_detect_print_statements(tmp_path):
-    from app.analyzers.bug_detector import detect_print_statements
-
     file = tmp_path / "example.py"
+
     file.write_text(
         "print('Debug message')\n",
         encoding="utf-8"
@@ -164,11 +167,11 @@ def test_detect_print_statements(tmp_path):
 
 
 def test_no_print_statements(tmp_path):
-    from app.analyzers.bug_detector import detect_print_statements
-
     file = tmp_path / "example.py"
+
     file.write_text(
-        "import logging\nlogging.info('Message')\n",
+        "import logging\n"
+        "logging.info('Message')\n",
         encoding="utf-8"
     )
 
@@ -178,9 +181,8 @@ def test_no_print_statements(tmp_path):
 
 
 def test_detect_empty_except(tmp_path):
-    from app.analyzers.bug_detector import detect_empty_except
-
     file = tmp_path / "example.py"
+
     file.write_text(
         "try:\n"
         "    result = 10 / 0\n"
@@ -198,9 +200,8 @@ def test_detect_empty_except(tmp_path):
 
 
 def test_no_empty_except(tmp_path):
-    from app.analyzers.bug_detector import detect_empty_except
-
     file = tmp_path / "example.py"
+
     file.write_text(
         "try:\n"
         "    result = 10 / 0\n"
@@ -215,11 +216,8 @@ def test_no_empty_except(tmp_path):
 
 
 def test_detect_mutable_class_attribute(tmp_path):
-    from app.analyzers.bug_detector import (
-        detect_mutable_class_attributes
-    )
-
     file = tmp_path / "example.py"
+
     file.write_text(
         "class User:\n"
         "    items = []\n",
@@ -235,11 +233,8 @@ def test_detect_mutable_class_attribute(tmp_path):
 
 
 def test_no_mutable_class_attribute(tmp_path):
-    from app.analyzers.bug_detector import (
-        detect_mutable_class_attributes
-    )
-
     file = tmp_path / "example.py"
+
     file.write_text(
         "class User:\n"
         "    def __init__(self):\n"
@@ -253,21 +248,62 @@ def test_no_mutable_class_attribute(tmp_path):
 
 
 def test_detect_wildcard_import(tmp_path):
-    from app.analyzers.bug_detector import detect_wildcard_imports
-
     file = tmp_path / "example.py"
-    file.write_text("from math import *")
+
+    file.write_text(
+        "from math import *\n",
+        encoding="utf-8"
+    )
 
     result = detect_wildcard_imports(file)
 
     assert len(result) == 1
     assert result[0]["type"] == "wildcard_import"
+    assert result[0]["severity"] == "LOW"
+    assert result[0]["line"] == 1
 
 
 def test_no_wildcard_import(tmp_path):
-    from app.analyzers.bug_detector import detect_wildcard_imports
-
     file = tmp_path / "example.py"
-    file.write_text("from math import sqrt")
 
-    assert detect_wildcard_imports(file) == []
+    file.write_text(
+        "from math import sqrt\n",
+        encoding="utf-8"
+    )
+
+    result = detect_wildcard_imports(file)
+
+    assert result == []
+
+
+def test_detect_unreachable_code(tmp_path):
+    file = tmp_path / "example.py"
+
+    file.write_text(
+        "def example():\n"
+        "    return 10\n"
+        "    print('Hello')\n",
+        encoding="utf-8"
+    )
+
+    result = detect_unreachable_code(file)
+
+    assert len(result) == 1
+    assert result[0]["type"] == "unreachable_code"
+    assert result[0]["severity"] == "MEDIUM"
+    assert result[0]["line"] == 3
+
+
+def test_no_unreachable_code(tmp_path):
+    file = tmp_path / "example.py"
+
+    file.write_text(
+        "def example():\n"
+        "    print('Hello')\n"
+        "    return 10\n",
+        encoding="utf-8"
+    )
+
+    result = detect_unreachable_code(file)
+
+    assert result == []

@@ -9,7 +9,8 @@ from app.analyzers.bug_detector import (
     detect_print_statements,
     detect_empty_except,
     detect_mutable_class_attributes,
-    detect_wildcard_imports
+    detect_wildcard_imports,
+    detect_unreachable_code
 )
 
 from app.analyzers.file_analyzer import (
@@ -80,6 +81,7 @@ for file in project_path.rglob("*.py"):
         bugs += detect_empty_except(file)
         bugs += detect_mutable_class_attributes(file)
         bugs += detect_wildcard_imports(file)
+        bugs += detect_unreachable_code(file)
 
         bugs.sort(key=lambda bug: bug["line"])
 

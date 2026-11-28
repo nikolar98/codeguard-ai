@@ -240,3 +240,36 @@ def detect_wildcard_imports(file_path):
                     })
 
     return issues
+
+def detect_unreachable_code(file_path):
+    import ast
+
+    with open(file_path, "r", encoding="utf-8") as file:
+        tree = ast.parse(file.read())
+
+    issues = []
+
+    for node in ast.walk(tree):
+        for _, statements in ast.iter_fields(node):
+            if not isinstance(statements, list):
+                continue
+
+            terminated = False
+
+            for stmt in statements:
+                if not isinstance(stmt, ast.stmt):
+                    continue
+
+                if terminated:
+                    issues.append({
+                        "line": stmt.lineno,
+                        "type": "unreachable_code",
+                        "severity": "MEDIUM",
+                        "message": "Unreachable code detected."
+                    })
+
+                if isinstance(stmt, (ast.Return, ast.Raise,
+                                     ast.Break, ast.Continue)):
+                    terminated = True
+
+    return issues
