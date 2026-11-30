@@ -273,3 +273,32 @@ def detect_unreachable_code(file_path):
                     terminated = True
 
     return issues
+
+def detect_duplicate_dict_keys(file_path):
+    with open(file_path, "r", encoding="utf-8") as file:
+        tree = ast.parse(file.read())
+
+    issues = []
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Dict):
+            seen_keys = set()
+
+            for key in node.keys:
+                if not isinstance(key, ast.Constant):
+                    continue
+
+                if key.value in seen_keys:
+                    issues.append({
+                        "line": key.lineno,
+                        "type": "duplicate_dict_key",
+                        "severity": "MEDIUM",
+                        "message": (
+                            f"Duplicate dictionary key "
+                            f"'{key.value}' detected."
+                        )
+                    })
+
+                seen_keys.add(key.value)
+
+    return issues

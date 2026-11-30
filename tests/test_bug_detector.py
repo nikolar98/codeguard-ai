@@ -8,7 +8,8 @@ from app.analyzers.bug_detector import (
     detect_empty_except,
     detect_mutable_class_attributes,
     detect_wildcard_imports,
-    detect_unreachable_code
+    detect_unreachable_code,
+    detect_duplicate_dict_keys
 )
 
 
@@ -305,5 +306,33 @@ def test_no_unreachable_code(tmp_path):
     )
 
     result = detect_unreachable_code(file)
+
+    assert result == []
+
+def test_detect_duplicate_dict_keys(tmp_path):
+    file = tmp_path / "example.py"
+
+    file.write_text(
+        "data = {'name': 'Marko', 'name': 'Petar'}\n",
+        encoding="utf-8"
+    )
+
+    result = detect_duplicate_dict_keys(file)
+
+    assert len(result) == 1
+    assert result[0]["type"] == "duplicate_dict_key"
+    assert result[0]["severity"] == "MEDIUM"
+    assert result[0]["line"] == 1
+
+
+def test_no_duplicate_dict_keys(tmp_path):
+    file = tmp_path / "example.py"
+
+    file.write_text(
+        "data = {'name': 'Marko', 'age': 25}\n",
+        encoding="utf-8"
+    )
+
+    result = detect_duplicate_dict_keys(file)
 
     assert result == []
