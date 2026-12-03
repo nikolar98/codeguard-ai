@@ -1,6 +1,8 @@
 
 from pathlib import Path
 
+from app.config import DETECTION_RULES
+
 from app.analyzers.bug_detector import (
     detect_bare_except,
     detect_mutable_defaults,
@@ -12,6 +14,7 @@ from app.analyzers.bug_detector import (
     detect_wildcard_imports,
     detect_unreachable_code,
     detect_duplicate_dict_keys
+
 )
 
 from app.analyzers.file_analyzer import (
@@ -74,16 +77,37 @@ for file in project_path.rglob("*.py"):
         long_functions = detect_long_functions(file)
         complexity_results = analyze_complexity(file)
 
-        bugs = detect_bare_except(file)
-        bugs += detect_mutable_defaults(file)
-        bugs += detect_none_comparison(file)
-        bugs += detect_unused_variables(file)
-        bugs += detect_print_statements(file)
-        bugs += detect_empty_except(file)
-        bugs += detect_mutable_class_attributes(file)
-        bugs += detect_wildcard_imports(file)
-        bugs += detect_unreachable_code(file)
-        bugs += detect_duplicate_dict_keys(file)
+        bugs = []
+
+        if DETECTION_RULES["bare_except"]:
+            bugs += detect_bare_except(file)
+
+        if DETECTION_RULES["mutable_defaults"]:
+            bugs += detect_mutable_defaults(file)
+
+        if DETECTION_RULES["none_comparison"]:
+            bugs += detect_none_comparison(file)
+
+        if DETECTION_RULES["unused_variables"]:
+            bugs += detect_unused_variables(file)
+
+        if DETECTION_RULES["print_statements"]:
+            bugs += detect_print_statements(file)
+
+        if DETECTION_RULES["empty_except"]:
+            bugs += detect_empty_except(file)
+
+        if DETECTION_RULES["mutable_class_attributes"]:
+            bugs += detect_mutable_class_attributes(file)
+
+        if DETECTION_RULES["wildcard_imports"]:
+            bugs += detect_wildcard_imports(file)
+
+        if DETECTION_RULES["unreachable_code"]:
+            bugs += detect_unreachable_code(file)
+
+        if DETECTION_RULES["duplicate_dict_keys"]:
+            bugs += detect_duplicate_dict_keys(file)
 
         bugs.sort(key=lambda bug: bug["line"])
 
