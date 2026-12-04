@@ -10,3 +10,16 @@ DETECTION_RULES = {
     "unreachable_code": True,
     "duplicate_dict_keys": True
 }
+
+EXCLUDED_DIRECTORIES = {
+    ".venv",
+    ".git",
+    "__pycache__",
+    ".idea",
+    ".pytest_cache",
+    "tests"
+}
+
+EXCLUDED_FILES = {
+    "__init__.py"
+}

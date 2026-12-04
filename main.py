@@ -1,7 +1,11 @@
 
 from pathlib import Path
 
-from app.config import DETECTION_RULES
+from app.config import (
+    DETECTION_RULES,
+    EXCLUDED_DIRECTORIES,
+    EXCLUDED_FILES
+)
 
 from app.analyzers.bug_detector import (
     detect_bare_except,
@@ -40,7 +44,13 @@ scored_files = 0
 report_data = []
 
 for file in project_path.rglob("*.py"):
-    if ".venv" in file.parts:
+    if any(
+        directory in EXCLUDED_DIRECTORIES
+        for directory in file.parts[:-1]
+    ):
+        continue
+
+    if file.name in EXCLUDED_FILES:
         continue
 
     result = analyze_code(file)
