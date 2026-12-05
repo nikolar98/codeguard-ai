@@ -1,4 +1,6 @@
 
+import argparse
+
 from pathlib import Path
 
 from app.config import (
@@ -34,7 +36,30 @@ from app.analyzers.file_analyzer import (
 from app.analyzers.quality_scorer import calculate_quality_score
 from app.report_generator import generate_json_report
 
-project_path = Path(".")
+parser = argparse.ArgumentParser(
+    description="CodeGuard AI - Python Static Code Analyzer"
+)
+
+parser.add_argument(
+    "--path",
+    type=str,
+    default=".",
+    help="Path to the Python project to analyze"
+)
+
+parser.add_argument(
+    "--output",
+    type=str,
+    default="report.json",
+    help="Path to the output JSON report"
+)
+
+args = parser.parse_args()
+
+project_path = Path(args.path)
+
+if not project_path.is_dir():
+    parser.error(f"Invalid project directory: {project_path}")
 
 total_files = 0
 total_lines = 0
@@ -228,4 +253,4 @@ generate_json_report({
     "total_bugs": total_bugs,
     "average_quality_score": average_quality_score,
     "files": report_data
-})
+}, output_file=args.output)

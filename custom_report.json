@@ -1,0 +1,276 @@
+{
+    "total_files": 5,
+    "total_lines": 552,
+    "total_bugs": 0,
+    "average_quality_score": 96.0,
+    "files": [
+        {
+            "file": "app\\config.py",
+            "statistics": {
+                "file": "app\\config.py",
+                "total_lines": 25,
+                "empty_lines": 2,
+                "comment_lines": 0,
+                "code_lines": 23
+            },
+            "syntax_error": null,
+            "long_lines": [],
+            "duplicates": [],
+            "potential_bugs": [],
+            "quality_score": {
+                "score": 100,
+                "rating": "Excellent"
+            },
+            "structures": {
+                "functions": [],
+                "classes": []
+            },
+            "long_functions": [],
+            "complexity": []
+        },
+        {
+            "file": "app\\report_generator.py",
+            "statistics": {
+                "file": "app\\report_generator.py",
+                "total_lines": 14,
+                "empty_lines": 4,
+                "comment_lines": 0,
+                "code_lines": 10
+            },
+            "syntax_error": null,
+            "long_lines": [],
+            "duplicates": [],
+            "potential_bugs": [],
+            "quality_score": {
+                "score": 100,
+                "rating": "Excellent"
+            },
+            "structures": {
+                "functions": [
+                    "generate_json_report"
+                ],
+                "classes": []
+            },
+            "long_functions": [],
+            "complexity": [
+                {
+                    "function": "generate_json_report",
+                    "complexity": 1
+                }
+            ]
+        },
+        {
+            "file": "app\\analyzers\\bug_detector.py",
+            "statistics": {
+                "file": "app\\analyzers\\bug_detector.py",
+                "total_lines": 304,
+                "empty_lines": 73,
+                "comment_lines": 2,
+                "code_lines": 229
+            },
+            "syntax_error": null,
+            "long_lines": [],
+            "duplicates": [],
+            "potential_bugs": [],
+            "quality_score": {
+                "score": 90,
+                "rating": "Excellent"
+            },
+            "structures": {
+                "functions": [
+                    "detect_bare_except",
+                    "detect_mutable_defaults",
+                    "detect_none_comparison",
+                    "detect_unused_variables",
+                    "detect_print_statements",
+                    "detect_empty_except",
+                    "detect_mutable_class_attributes",
+                    "detect_wildcard_imports",
+                    "detect_unreachable_code",
+                    "detect_duplicate_dict_keys",
+                    "visit_FunctionDef",
+                    "visit_AsyncFunctionDef",
+                    "visit_ClassDef",
+                    "visit_Name"
+                ],
+                "classes": [
+                    "VariableVisitor"
+                ]
+            },
+            "long_functions": [
+                {
+                    "name": "detect_unused_variables",
+                    "start_line": 81,
+                    "length": 54
+                },
+                {
+                    "name": "detect_unreachable_code",
+                    "start_line": 244,
+                    "length": 32
+                }
+            ],
+            "complexity": [
+                {
+                    "function": "detect_bare_except",
+                    "complexity": 4
+                },
+                {
+                    "function": "detect_mutable_defaults",
+                    "complexity": 5
+                },
+                {
+                    "function": "detect_none_comparison",
+                    "complexity": 7
+                },
+                {
+                    "function": "detect_unused_variables",
+                    "complexity": 10
+                },
+                {
+                    "function": "detect_print_statements",
+                    "complexity": 5
+                },
+                {
+                    "function": "detect_empty_except",
+                    "complexity": 4
+                },
+                {
+                    "function": "detect_mutable_class_attributes",
+                    "complexity": 6
+                },
+                {
+                    "function": "detect_wildcard_imports",
+                    "complexity": 5
+                },
+                {
+                    "function": "detect_unreachable_code",
+                    "complexity": 8
+                },
+                {
+                    "function": "detect_duplicate_dict_keys",
+                    "complexity": 6
+                },
+                {
+                    "function": "visit_FunctionDef",
+                    "complexity": 2
+                },
+                {
+                    "function": "visit_AsyncFunctionDef",
+                    "complexity": 2
+                },
+                {
+                    "function": "visit_ClassDef",
+                    "complexity": 1
+                },
+                {
+                    "function": "visit_Name",
+                    "complexity": 3
+                }
+            ]
+        },
+        {
+            "file": "app\\analyzers\\file_analyzer.py",
+            "statistics": {
+                "file": "app\\analyzers\\file_analyzer.py",
+                "total_lines": 166,
+                "empty_lines": 45,
+                "comment_lines": 0,
+                "code_lines": 121
+            },
+            "syntax_error": null,
+            "long_lines": [],
+            "duplicates": [],
+            "potential_bugs": [],
+            "quality_score": {
+                "score": 95,
+                "rating": "Excellent"
+            },
+            "structures": {
+                "functions": [
+                    "analyze_code",
+                    "detect_structures",
+                    "detect_long_lines",
+                    "detect_long_functions",
+                    "detect_syntax_errors",
+                    "analyze_complexity",
+                    "detect_duplicate_code"
+                ],
+                "classes": []
+            },
+            "long_functions": [
+                {
+                    "name": "analyze_complexity",
+                    "start_line": 105,
+                    "length": 33
+                }
+            ],
+            "complexity": [
+                {
+                    "function": "analyze_code",
+                    "complexity": 4
+                },
+                {
+                    "function": "detect_structures",
+                    "complexity": 4
+                },
+                {
+                    "function": "detect_long_lines",
+                    "complexity": 3
+                },
+                {
+                    "function": "detect_long_functions",
+                    "complexity": 4
+                },
+                {
+                    "function": "detect_syntax_errors",
+                    "complexity": 2
+                },
+                {
+                    "function": "analyze_complexity",
+                    "complexity": 6
+                },
+                {
+                    "function": "detect_duplicate_code",
+                    "complexity": 5
+                }
+            ]
+        },
+        {
+            "file": "app\\analyzers\\quality_scorer.py",
+            "statistics": {
+                "file": "app\\analyzers\\quality_scorer.py",
+                "total_lines": 43,
+                "empty_lines": 8,
+                "comment_lines": 0,
+                "code_lines": 35
+            },
+            "syntax_error": null,
+            "long_lines": [],
+            "duplicates": [],
+            "potential_bugs": [],
+            "quality_score": {
+                "score": 95,
+                "rating": "Excellent"
+            },
+            "structures": {
+                "functions": [
+                    "calculate_quality_score"
+                ],
+                "classes": []
+            },
+            "long_functions": [
+                {
+                    "name": "calculate_quality_score",
+                    "start_line": 2,
+                    "length": 42
+                }
+            ],
+            "complexity": [
+                {
+                    "function": "calculate_quality_score",
+                    "complexity": 7
+                }
+            ]
+        }
+    ]
+}
