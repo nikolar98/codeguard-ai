@@ -64,195 +64,241 @@ def parse_arguments():
     return args
 
 
-def analyze_project(project_path):
-    total_files = 0
-    total_lines = 0
-    total_bugs = 0
-    total_quality_score = 0
-    scored_files = 0
-    report_data = []
+def should_skip_file(file):
+    if any(
+        directory in EXCLUDED_DIRECTORIES
+        for directory in file.parts[:-1]
+    ):
+        return True
 
-    for file in project_path.rglob("*.py"):
-        if any(
-            directory in EXCLUDED_DIRECTORIES
-            for directory in file.parts[:-1]
-        ):
-            continue
+    return file.name in EXCLUDED_FILES
 
-        if file.name in EXCLUDED_FILES:
-            continue
 
-        result = analyze_code(file)
-        result["file"] = str(result["file"])
+def detect_potential_bugs(file):
+    detectors = {
+        "bare_except": detect_bare_except,
+        "mutable_defaults": detect_mutable_defaults,
+        "none_comparison": detect_none_comparison,
+        "unused_variables": detect_unused_variables,
+        "print_statements": detect_print_statements,
+        "empty_except": detect_empty_except,
+        "mutable_class_attributes": detect_mutable_class_attributes,
+        "wildcard_imports": detect_wildcard_imports,
+        "unreachable_code": detect_unreachable_code,
+        "duplicate_dict_keys": detect_duplicate_dict_keys
+    }
 
-        long_lines = detect_long_lines(file)
-        syntax_error = detect_syntax_errors(file)
-        duplicates = detect_duplicate_code(file)
+    bugs = []
 
-        file_report = {
-            "file": str(file),
-            "statistics": result,
-            "syntax_error": syntax_error,
-            "long_lines": long_lines,
-            "duplicates": duplicates,
-            "potential_bugs": [],
-            "quality_score": None
-        }
+    for rule, detector in detectors.items():
+        if DETECTION_RULES[rule]:
+            bugs.extend(detector(file))
 
-        print("File:", result["file"])
-        print("Total lines:", result["total_lines"])
-        print("Empty lines:", result["empty_lines"])
-        print("Comment lines:", result["comment_lines"])
-        print("Code lines:", result["code_lines"])
+    bugs.sort(key=lambda bug: bug["line"])
 
-        if syntax_error is not None:
-            print("Syntax Error detected!")
-            print("Line:", syntax_error["line"])
-            print("Message:", syntax_error["message"])
-            print("Code Quality Score: N/A (Syntax Error)")
+    return bugs
 
-        else:
-            structures = detect_structures(file)
-            long_functions = detect_long_functions(file)
-            complexity_results = analyze_complexity(file)
 
-            bugs = []
+def analyze_file(file):
+    result = analyze_code(file)
+    result["file"] = str(result["file"])
 
-            if DETECTION_RULES["bare_except"]:
-                bugs += detect_bare_except(file)
+    long_lines = detect_long_lines(file)
+    syntax_error = detect_syntax_errors(file)
+    duplicates = detect_duplicate_code(file)
 
-            if DETECTION_RULES["mutable_defaults"]:
-                bugs += detect_mutable_defaults(file)
+    file_report = {
+        "file": str(file),
+        "statistics": result,
+        "syntax_error": syntax_error,
+        "long_lines": long_lines,
+        "duplicates": duplicates,
+        "potential_bugs": [],
+        "quality_score": None
+    }
 
-            if DETECTION_RULES["none_comparison"]:
-                bugs += detect_none_comparison(file)
+    if syntax_error is not None:
+        return file_report
 
-            if DETECTION_RULES["unused_variables"]:
-                bugs += detect_unused_variables(file)
+    structures = detect_structures(file)
+    long_functions = detect_long_functions(file)
+    complexity_results = analyze_complexity(file)
 
-            if DETECTION_RULES["print_statements"]:
-                bugs += detect_print_statements(file)
+    bugs = detect_potential_bugs(file)
 
-            if DETECTION_RULES["empty_except"]:
-                bugs += detect_empty_except(file)
-
-            if DETECTION_RULES["mutable_class_attributes"]:
-                bugs += detect_mutable_class_attributes(file)
-
-            if DETECTION_RULES["wildcard_imports"]:
-                bugs += detect_wildcard_imports(file)
-
-            if DETECTION_RULES["unreachable_code"]:
-                bugs += detect_unreachable_code(file)
-
-            if DETECTION_RULES["duplicate_dict_keys"]:
-                bugs += detect_duplicate_dict_keys(file)
-
-            bugs.sort(key=lambda bug: bug["line"])
-
-            quality = calculate_quality_score(
-                bugs,
-                long_lines,
-                long_functions,
-                complexity_results,
-                duplicates
-            )
-
-            file_report["structures"] = structures
-            file_report["long_functions"] = long_functions
-            file_report["complexity"] = complexity_results
-            file_report["potential_bugs"] = bugs
-            file_report["quality_score"] = quality
-
-            total_bugs += len(bugs)
-            total_quality_score += quality["score"]
-            scored_files += 1
-
-            print("Functions:", len(structures["functions"]))
-            print("Classes:", len(structures["classes"]))
-            print("Function names:", structures["functions"])
-            print("Class names:", structures["classes"])
-
-            print("Long functions:", len(long_functions))
-
-            for issue in long_functions:
-                print(
-                    f"  Warning: Function '{issue['name']}' "
-                    f"has {issue['length']} lines "
-                    f"(starts at line {issue['start_line']})"
-                )
-
-            print("Complexity Analysis:")
-
-            for complexity_result in complexity_results:
-                print(
-                    f"  Function '{complexity_result['function']}': "
-                    f"Complexity {complexity_result['complexity']}"
-                )
-
-                if complexity_result["complexity"] > 5:
-                    print("    Warning: High function complexity!")
-
-            print("Potential bugs:", len(bugs))
-
-            for bug in bugs:
-                print(
-                    f"  [{bug['severity']}] "
-                    f"Line {bug['line']}: "
-                    f"{bug['message']}"
-                )
-
-            print(
-                f"Code Quality Score: "
-                f"{quality['score']}/100 "
-                f"({quality['rating']})"
-            )
-
-        print("Long lines:", len(long_lines))
-
-        for issue in long_lines:
-            print(
-                f"  Warning: Line {issue['line']} "
-                f"has {issue['length']} characters"
-            )
-
-        print("Duplicate code blocks:", len(duplicates))
-
-        for duplicate in duplicates:
-            print(
-                f"  Warning: Lines "
-                f"{duplicate['first_occurrence']} and "
-                f"{duplicate['duplicate_occurrence']} "
-                f"contain {duplicate['lines']} repeated lines"
-            )
-
-        print("---------------------------")
-
-        total_files += 1
-        total_lines += result["total_lines"]
-
-        report_data.append(file_report)
-
-    average_quality_score = (
-        round(total_quality_score / scored_files, 2)
-        if scored_files > 0
-        else None
+    quality = calculate_quality_score(
+        bugs,
+        long_lines,
+        long_functions,
+        complexity_results,
+        duplicates
     )
 
-    print("Total Python files:", total_files)
-    print("Total project lines:", total_lines)
-    print("Total potential bugs:", total_bugs)
+    file_report["structures"] = structures
+    file_report["long_functions"] = long_functions
+    file_report["complexity"] = complexity_results
+    file_report["potential_bugs"] = bugs
+    file_report["quality_score"] = quality
 
-    if average_quality_score is not None:
+    return file_report
+
+
+def print_file_statistics(result):
+    print("File:", result["file"])
+    print("Total lines:", result["total_lines"])
+    print("Empty lines:", result["empty_lines"])
+    print("Comment lines:", result["comment_lines"])
+    print("Code lines:", result["code_lines"])
+
+
+def print_syntax_error(syntax_error):
+    print("Syntax Error detected!")
+    print("Line:", syntax_error["line"])
+    print("Message:", syntax_error["message"])
+    print("Code Quality Score: N/A (Syntax Error)")
+
+
+def print_structures(structures):
+    print("Functions:", len(structures["functions"]))
+    print("Classes:", len(structures["classes"]))
+    print("Function names:", structures["functions"])
+    print("Class names:", structures["classes"])
+
+
+def print_long_functions(long_functions):
+    print("Long functions:", len(long_functions))
+
+    for issue in long_functions:
         print(
-            f"Average Code Quality Score: "
-            f"{average_quality_score}/100"
+            f"  Warning: Function '{issue['name']}' "
+            f"has {issue['length']} lines "
+            f"(starts at line {issue['start_line']})"
         )
+
+
+def print_complexity(complexity_results):
+    print("Complexity Analysis:")
+
+    for result in complexity_results:
+        print(
+            f"  Function '{result['function']}': "
+            f"Complexity {result['complexity']}"
+        )
+
+        if result["complexity"] > 5:
+            print("    Warning: High function complexity!")
+
+
+def print_potential_bugs(bugs):
+    print("Potential bugs:", len(bugs))
+
+    for bug in bugs:
+        print(
+            f"  [{bug['severity']}] "
+            f"Line {bug['line']}: "
+            f"{bug['message']}"
+        )
+
+
+def print_quality_score(quality):
+    print(
+        f"Code Quality Score: "
+        f"{quality['score']}/100 "
+        f"({quality['rating']})"
+    )
+
+
+def print_long_lines(long_lines):
+    print("Long lines:", len(long_lines))
+
+    for issue in long_lines:
+        print(
+            f"  Warning: Line {issue['line']} "
+            f"has {issue['length']} characters"
+        )
+
+
+def print_duplicates(duplicates):
+    print("Duplicate code blocks:", len(duplicates))
+
+    for duplicate in duplicates:
+        print(
+            f"  Warning: Lines "
+            f"{duplicate['first_occurrence']} and "
+            f"{duplicate['duplicate_occurrence']} "
+            f"contain {duplicate['lines']} repeated lines"
+        )
+
+
+def print_file_report(file_report):
+    print_file_statistics(file_report["statistics"])
+
+    if file_report["syntax_error"] is not None:
+        print_syntax_error(file_report["syntax_error"])
+
+    else:
+        print_structures(file_report["structures"])
+        print_long_functions(file_report["long_functions"])
+        print_complexity(file_report["complexity"])
+        print_potential_bugs(file_report["potential_bugs"])
+        print_quality_score(file_report["quality_score"])
+
+    print_long_lines(file_report["long_lines"])
+    print_duplicates(file_report["duplicates"])
+
+    print("---------------------------")
+
+
+def print_project_summary(report):
+    print("Total Python files:", report["total_files"])
+    print("Total project lines:", report["total_lines"])
+    print("Total potential bugs:", report["total_bugs"])
+
+    average = report["average_quality_score"]
+
+    if average is not None:
+        print(f"Average Code Quality Score: {average}/100")
     else:
         print("Average Code Quality Score: N/A")
 
+
+def analyze_project(project_path):
+    report_data = []
+
+    for file in project_path.rglob("*.py"):
+        if should_skip_file(file):
+            continue
+
+        file_report = analyze_file(file)
+
+        print_file_report(file_report)
+
+        report_data.append(file_report)
+
+    total_lines = sum(
+        report["statistics"]["total_lines"]
+        for report in report_data
+    )
+
+    total_bugs = sum(
+        len(report["potential_bugs"])
+        for report in report_data
+    )
+
+    quality_scores = [
+        report["quality_score"]["score"]
+        for report in report_data
+        if report["quality_score"] is not None
+    ]
+
+    average_quality_score = (
+        round(sum(quality_scores) / len(quality_scores), 2)
+        if quality_scores
+        else None
+    )
+
     return {
-        "total_files": total_files,
+        "total_files": len(report_data),
         "total_lines": total_lines,
         "total_bugs": total_bugs,
         "average_quality_score": average_quality_score,
@@ -266,6 +312,8 @@ def main():
     project_path = Path(args.path)
 
     report = analyze_project(project_path)
+
+    print_project_summary(report)
 
     generate_json_report(
         report,
