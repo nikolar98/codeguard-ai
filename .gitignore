@@ -27,3 +27,6 @@ custom_report.json
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Generated machine learning datasets
+dataset.csv
